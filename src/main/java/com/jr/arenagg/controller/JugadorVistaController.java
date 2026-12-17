@@ -1,7 +1,9 @@
 package com.jr.arenagg.controller;
 
 import com.jr.arenagg.model.Jugador;
+import com.jr.arenagg.service.EquipoService;
 import com.jr.arenagg.service.JugadorService;
+import com.jr.arenagg.service.PerfilGamerService;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
@@ -9,11 +11,18 @@ import org.springframework.web.bind.annotation.*;
 @Controller
 @RequestMapping("/jugadores")
 public class JugadorVistaController {
+    private  JugadorService jugadorService;
+    private EquipoService equipoService;
+    private PerfilGamerService perfilGamerService;
 
-    private JugadorService jugadorService;
+    public JugadorVistaController(
+            JugadorService jugadorService,
+            EquipoService equipoService,
+            PerfilGamerService perfilGamerService){
 
-    public JugadorVistaController(JugadorService jugadorService){
         this.jugadorService = jugadorService;
+        this.equipoService = equipoService;
+        this.perfilGamerService = perfilGamerService;
     }
 
     //LISTA
@@ -27,6 +36,7 @@ public class JugadorVistaController {
     @GetMapping("/nuevo")
     public String nuevo(Model model){
         model.addAttribute("jugador", new Jugador());
+        cargarListas(model);
         return "jugadores/formulario";
     }
 
@@ -36,6 +46,7 @@ public class JugadorVistaController {
         return jugadorService.traerUno(id)
                 .map(jugador -> {
                     model.addAttribute("jugador", jugador);
+                    cargarListas(model);
                     return "jugadores/formulario";
                 })
                 .orElse("redirect:/jugadores");
@@ -43,7 +54,14 @@ public class JugadorVistaController {
 
     //GUARDAR (crear o actualizar)
     @PostMapping("/guardar")
-    public String guardar(@ModelAttribute Jugador jugador){
+    public String guardar(@ModelAttribute Jugador jugador,
+                          @RequestParam(required = false) Integer equipoId,
+                          @RequestParam(required = false) Integer perfilId){
+
+        // El <select> envía solo el id; aquí se busca la entidad (vacío = sin equipo / sin perfil)
+        jugador.setEquipo(equipoId == null ? null : equipoService.traerUno(equipoId).orElse(null));
+        jugador.setPerfil(perfilId == null ? null : perfilGamerService.traerUno(perfilId).orElse(null));
+
         jugadorService.guardar(jugador);
         return "redirect:/jugadores";
     }
@@ -53,5 +71,11 @@ public class JugadorVistaController {
     public String eliminar(@PathVariable int id){
         jugadorService.eliminar(id);
         return "redirect:/jugadores";
+    }
+
+    private void cargarListas(Model model){
+        // Los nombres deben coincidir con los de la plantilla: equipos y perfiles
+        model.addAttribute("equipos", equipoService.traerTodos());
+        model.addAttribute("perfiles", perfilGamerService.traerTodos());
     }
 }

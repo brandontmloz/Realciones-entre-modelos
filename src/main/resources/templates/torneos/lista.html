@@ -24,6 +24,7 @@
 
     <div class="container">
         <h1>Torneos</h1>
+        <div class="alert alert-danger" th:if="${error}" th:text="${error}">Error</div>
         <a class="btn btn-primary mb-3" th:href="@{/torneos/nuevo}">+ Nuevo torneo</a>
 
         <table class="table table-striped table-bordered">

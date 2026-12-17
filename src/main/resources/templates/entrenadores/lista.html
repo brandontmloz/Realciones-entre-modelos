@@ -24,6 +24,7 @@
 
     <div class="container">
         <h1>Entrenadores</h1>
+        <div class="alert alert-danger" th:if="${error}" th:text="${error}">Error</div>
         <a class="btn btn-primary mb-3" th:href="@{/entrenadores/nuevo}">+ Nuevo entrenador</a>
 
         <table class="table table-striped table-bordered">

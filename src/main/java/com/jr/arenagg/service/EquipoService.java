@@ -31,6 +31,11 @@ public class EquipoService {
         return equipoRepository.save(equipo);
     }
 
+    //¿el entrenador ya dirige otro equipo?
+    public boolean entrenadorOcupado(int entrenadorId, int equipoId){
+        return equipoRepository.existsByEntrenadorIdAndIdNot(entrenadorId, equipoId);
+    }
+
     //ELIMINAR
     public boolean eliminar (int id){
         if ( equipoRepository.existsById(id)){
